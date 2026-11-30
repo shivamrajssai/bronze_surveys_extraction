@@ -22,12 +22,16 @@ from openpyxl.utils import get_column_letter
 # ---------------------------------------------------------------------------
 # Configuration & Paths (all paths kept in this single script)
 # ---------------------------------------------------------------------------
-INPUT_CSV_PATH = (
-    "/home/softsensor/Desktop/November/cheking_bronze_survey_with_diff_names/"
-    "Silver Survey Run List.csv"
+# Defaults are relative to this script so execution does not depend on the
+# current working directory (for example, when launched by an EC2 service).
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+INPUT_CSV_PATH = os.environ.get(
+    "INPUT_CSV_PATH",
+    os.path.join(SCRIPT_DIR, "Silver Survey Run List.csv"),
 )
-LOCAL_OUTPUT_DIR = (
-    "/home/softsensor/Desktop/November/cheking_bronze_survey_with_diff_names"
+LOCAL_OUTPUT_DIR = os.environ.get(
+    "LOCAL_OUTPUT_DIR",
+    os.path.join(SCRIPT_DIR, "output"),
 )
 
 # Bronze source bucket prefix
@@ -347,6 +351,7 @@ def main() -> None:
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_filename = f"bronze_survey_check_{timestamp}.xlsx"
+    os.makedirs(LOCAL_OUTPUT_DIR, exist_ok=True)
     local_output_path = os.path.join(LOCAL_OUTPUT_DIR, output_filename)
     build_excel_report(results, local_output_path)
     print(f"\nSaved local Excel report: {local_output_path}")
